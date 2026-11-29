@@ -1,16 +1,9 @@
 version: 2
 updates:
-  # npm-зависимости приложения
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-    open-pull-requests-limit: 5
-    groups:
-      minor-and-patch:
-        update-types:
-          - "minor"
-          - "patch"
+  # npm-экосистема убрана: проект на bun (bun.lock), Dependabot его не
+  # парсит и джоба "npm_and_yarn Update" падала каждую неделю без единого PR.
+  # Уязвимости npm-зависимостей всё равно ловятся: Dependabot alerts идут
+  # через Dependency Graph, а не через эту джобу.
 
   # Gradle-зависимости Android-проекта
   - package-ecosystem: "gradle"
@@ -22,6 +15,11 @@ updates:
     # его версии управляет Capacitor, ручные бампы ломают сборку
     ignore:
       - dependency-name: "com.google.gms:google-services"
+      # Gradle 9.x несовместим с Capacitor 7 (падает android-сборка, PR #7);
+      # поднимем major, когда Capacitor объявит поддержку
+      - dependency-name: "gradle-wrapper"
+        update-types:
+          - "version-update:semver-major"
 
   # GitHub Actions (безопасность supply-chain: обновляем и пиним по SHA)
   - package-ecosystem: "github-actions"
