@@ -5,6 +5,9 @@
   "license": "Apache-2.0",
   "description": "HumNote — ментальный диктофон мелодий: напойте — получите ноты, piano roll и MIDI. Полностью офлайн",
   "homepage": "https://github.com/RVMXL/HumNote",
+  "overrides": {
+    "sharp": "^0.35.6"
+  },
   "scripts": {
     "dev": "next dev -p 3000 2>&1 | tee dev.log",
     "build": "next build",
@@ -43,7 +46,7 @@
     "bun-types": "^1.3.4",
     "eslint": "^9",
     "eslint-config-next": "^16.1.1",
-    "sharp": "^0.34.3",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.5",
     "typescript": "^5"
