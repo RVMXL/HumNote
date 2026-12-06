@@ -1,149 +1,163 @@
 # Changelog
 
-Все заметные изменения HumNote документируются в этом файле.
+[Русский](CHANGELOG.ru.md) | English
 
-Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/);
-версии — [Semantic Versioning](https://semver.org/lang/ru/). Секция каждой
-версии — источник примечаний релиза: тег `vX.Y.Z` требует непустую секцию
-`## [X.Y.Z]` в этом файле (релизный гейт проверяет её наличие и не публикует
-релиз без заметок).
+All notable changes to HumNote are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
+versions follow [Semantic Versioning](https://semver.org/). Each version's
+section is the source of the release notes: a `vX.Y.Z` tag requires a
+non-empty `## [X.Y.Z]` section in this file (the release gate checks for its
+presence and does not publish a release without notes).
 
 ## [1.1.2] — 2026-10-31
 
-Распознавание сверено с эталонной питч-дорожкой (Praat) на реальных записях
-напевания и свиста — и подтянуто до 92–100% попаданий по высоте ноты.
+Recognition has been verified against a reference pitch track (Praat) on real
+recordings of humming and whistling — and brought up to 92–100% correct note
+pitches.
 
-### Исправлено
-- **Плавающий баг разбивки фраз**: три кадра по 40 мс дают зазор
-  0.120000000001 с — сравнение с порогом 0.12 без допуска резало фразу на
-  части, и одиночные переходные кадры становились «нотами» (источник лишних
-  нот и октавных прыжков внутри мелодии).
-- **Октавные срывы вверх** на голосе со слабой первой гармоникой (свистящий
-  тембр): скан YIN брал полупериодный дип, прошедший порог. Добавлен
-  симметричный страж: если дип на 2·T решающе глубже (<45% текущего), период
-  удваивается; страж вниз требует ненулевого дипа, страж вверх — того же
-  качества (в 4 раза), чтобы не ломать чистые кадры.
-- **Глиссандо больше не дробятся на фальшивые ноты**: прогон, где высота
-  непрерывно плывёт (медианный сдвиг >0.35 полутона на кадр), не выдаёт нот
-  вовсе; сегмент, растянутый более чем на 5 полутонов внутри, считается
-  переходом и отбрасывается — неверная нота в последовательности хуже, чем
-  пропуск.
-- **Темп подбирается подгонкой сетки**: затравка по медианному интервалу
-  уточняется перебором ±60% — чей такт из 1/8 лучше ложится на атаки нот.
-  При равном качестве предпочитается более медленный представитель (вальс
-  ~86 BPM не показывается как 173).
-- **Шумовой гейт мягче** (шум×1.8, громкость×0.05 вместо ×2.2/×0.06): на
-  записях с публикой/фоном тихое пение больше не выпадает целиком.
-- Короткие ноты (<0.22 с) проходят повышенный порог уверенности (медиана
-  вероятности ≥0.72) — мусор переходов отсеивается, быстрые чистые ноты
-  остаются.
+### Fixed
+- **Floating-point phrase-splitting bug**: three 40 ms frames give a gap of
+  0.120000000001 s — comparing against the 0.12 threshold without a tolerance
+  cut the phrase into pieces, and single transitional frames became "notes"
+  (the source of extra notes and octave jumps inside a melody).
+- **Upward octave errors** on voices with a weak first harmonic (whistling
+  timbre): the YIN scan picked up a half-period dip that passed the
+  threshold. A symmetric guard has been added: if the dip at 2·T is
+  decisively deeper (<45% of the current one), the period is doubled; the
+  downward guard requires a non-zero dip, the upward one requires 4× the
+  quality — so clean frames are not broken.
+- **Glissandi are no longer split into fake notes**: a run where the pitch
+  drifts continuously (median shift >0.35 semitone per frame) produces no
+  notes at all; a segment stretched by more than 5 semitones inside is
+  treated as a transition and dropped — a wrong note in the sequence is
+  worse than a gap.
+- **Tempo is fitted by grid fitting**: the seed from the median interval is
+  refined by searching ±60% — whose 1/8 grid lands best on the note attacks.
+  At equal quality the slower candidate wins (a waltz at ~86 BPM is not
+  shown as 173).
+- **Softer noise gate** (noise×1.8, loudness×0.05 instead of ×2.2/×0.06): on
+  recordings with crowd/background noise, quiet singing no longer drops out
+  entirely.
+- Short notes (<0.22 s) pass an elevated confidence threshold (median
+  probability ≥0.72) — transitional junk is filtered out, fast clean notes
+  remain.
 
-### Добавлено
-- **DSP-регрессия в CI** (`bun run test:dsp`): синтетический корпус — голос,
-  свист, вибрато-легато, хрипотцовый бас (ловушка октавы вниз), слабая первая
-  гармоника (ловушка октавы вверх), субгармонический мусор, глиссандо, шум.
-- Оценка на реальных записях (Wikimedia Commons: женское напевание, свист
-  «La donna è mobile», спетый «Happy Birthday» с уличным фоном) против
-  независимого эталона Praat: высота ноты 92–100% попаданий (±70 центов),
-  октавные ошибки ≤4%, последовательность нот при квантовании не меняется,
-  сдвиг атак на сетке 1/8 — 33–63 мс.
+### Added
+- **DSP regression in CI** (`bun run test:dsp`): a synthetic corpus — voice,
+  whistling, vibrato-legato, raspy bass (an octave-down trap), weak first
+  harmonic (an octave-up trap), subharmonic junk, glissandi, noise.
+- Evaluation on real recordings (Wikimedia Commons: female humming, whistled
+  "La donna è mobile", "Happy Birthday" sung against street noise) against
+  an independent Praat reference: note pitch 92–100% correct (±70 cents),
+  octave errors ≤4%, the note sequence is unchanged by quantization, attack
+  shift on the 1/8 grid — 33–63 ms.
 
-### Известное ограничение
-- Полифония (пение/свист под аккомпанемент, исторические записи 1904 г.)
-  распознаётся частично — движок монофонический by design.
+### Known limitation
+- Polyphony (singing/whistling over an accompaniment, historical recordings
+  from 1904) is recognized only partially — the engine is monophonic by
+  design.
 
 ## [1.1.1] — 2026-10-26
 
-Мужской голос больше не падает на октаву (и не «пердит» в динамике телефона).
+The male voice no longer drops an octave (and no longer "farts" in the phone
+speaker).
 
-### Исправлено
-- **Октавная ошибка вниз на мужском голосе** — главная причина «слишком низких
-  нот»: YIN на низком голосе с хриплой/импульсной гортанной волной находил
-  более глубокий минимум на 2·T и читал ноту октавой (а то и двумя) ниже
-  спетой. Добавлена анти-субгармоническая коррекция: если в районе T/2 есть
-  правдоподобный минимум, оценка поднимается на октаву; ниже человеческого
-  пола E2 (≈ 82 Гц) кадры не выбрасываются, а складываются обратно в вокальный
-  регистр (выбрасывание фрагментировало фразу).
-- **Низкие ноты стали слышными и перестали искажать динамик**: чистый синус
-  ниже ~C3 маленький динамик телефона физически не воспроизводит — нота то
-  пропадала, то «буфотела». Тембр Sine теперь аддитивный (основной тон + 2-я и
-  3-я гармоники), для низких нот октавная обертонная составляющая усилена, а
-  уровень основного тона слегка снижен — высота звука не меняется, но динамику
-  есть что воспроизводить без клиппинга.
-- Каскад двух high-pass фильтров (24 дБ/окт, срез 70 Гц) на захвате: гул от
-  столов/ветра/рук больше не уводит YIN в субгармоники; верх диапазона
-  распознавания поднят до 3200 Гц под высокий свист.
+### Fixed
+- **Octave-down error on male voices** — the main cause of "notes that are
+  too low": on a low voice with a raspy/impulsive glottal wave, YIN found a
+  deeper minimum at 2·T and read the note an octave (sometimes two) below
+  what was sung. An anti-subharmonic correction has been added: if there is
+  a plausible minimum around T/2, the estimate is raised an octave; below
+  the human floor E2 (≈ 82 Hz) frames are not discarded but folded back into
+  the vocal register (discarding fragmented the phrase).
+- **Low notes became audible and stopped distorting the speaker**: a small
+  phone speaker physically cannot reproduce a pure sine below ~C3 — the note
+  kept disappearing or "puffing". The Sine timbre is now additive
+  (fundamental + 2nd and 3rd harmonics); for low notes the octave overtone
+  component is boosted and the fundamental level slightly reduced — the
+  pitch is unchanged, but the speaker has something to reproduce without
+  clipping.
+- A cascade of two high-pass filters (24 dB/oct, 70 Hz cutoff) on capture:
+  hum from tables/wind/hands no longer pulls YIN into subharmonics; the top
+  of the recognition range has been raised to 3200 Hz for high whistling.
 
-### Изменено
-- Скрипт `scripts/check-remote.sh` (`bun run sync:check|pull|push|restore`) —
-  сверка локального состояния с GitHub и локальными слоями бэкапа до и после
-  любой работы; защищает от потери времени после отката песочницы.
+### Changed
+- The `scripts/check-remote.sh` script (`bun run sync:check|pull|push|restore`)
+  — verification of the local state against GitHub and local backup layers
+  before and after any work; protects against losing time after a sandbox
+  rollback.
 
 ## [1.1.0] — 2026-10-26
 
-Интерфейс для всего мира и заметно более точное распознавание.
+An interface for the whole world and noticeably more accurate recognition.
 
-### Добавлено
-- **8 языков интерфейса** (English, Русский, Español, Português, Français,
-  Deutsch, 中文, 日本語) с автоматическим определением по языку системы,
-  переключателем в шапке и запоминанием выбора; локализовано всё — меню,
-  тосты, ошибки микрофона, форматы дат и множественные числа.
-- **Тёмная и светлая темы** с переключателем в шапке: выбор запоминается,
-  по умолчанию подстраивается под системную настройку; тема применяется до
-  первого кадра (без вспышки) и синхронизирует цвет статус-бара.
-- **Жест «назад» = шаг назад**: системная кнопка/жест Android и свайп iOS
-  больше не сворачивают приложение — назад отменяет текущую запись или
-  возвращает из результата к экрану записи (история навигации внутри
-  приложения через History API).
+### Added
+- **8 UI languages** (English, Русский, Español, Português, Français,
+  Deutsch, 中文, 日本語) with automatic detection from the system language,
+  a switcher in the header and a remembered choice; everything is localized —
+  menus, toasts, microphone errors, date formats and plurals.
+- **Dark and light themes** with a switcher in the header: the choice is
+  remembered, by default it follows the system setting; the theme is applied
+  before the first frame (no flash) and syncs the status bar color.
+- **Back gesture = step back**: the Android system button/gesture and the
+  iOS swipe no longer minimize the app — back cancels the current recording
+  or returns from the result to the recording screen (in-app navigation
+  history via the History API).
 
-### Исправлено
-- **Читаемость выпадающих списков** в тёмной теме: приложение не выставляло
-  класс `dark` на `<html>`, из-за чего Radix-компоненты (квантование, тембр)
-  рендерили светлые токены на тёмном фоне — почти невидимые пункты. Теперь
-  все компоненты переведены на токены темы.
-- Кнопка «Новая запись» выделена акцентным цветом интерфейса — стала заметной
-  на экране результата.
+### Fixed
+- **Dropdown readability** in the dark theme: the app did not set the `dark`
+  class on `<html>`, so Radix components (quantization, timbre) rendered
+  light tokens on a dark background — nearly invisible items. Now all
+  components are moved to theme tokens.
+- The "New recording" button is highlighted with the UI accent color — it
+  became noticeable on the result screen.
 
-### Изменено
-- **Переработан конвейер распознавания нот** — меньше «каши» и лишних нот,
-  свист распознаётся корректно:
-  - микрофон отдаёт сырой сигнал (браузерные noise suppression и AGC
-    выключены — они давили свист и «накачивали» громкость посреди ноты);
-  - YIN больше не отбрасывает слабые кадры, а честно отдаёт уверенность,
-    которую фильтрует конвейер (непрерывность при переходах между нотами);
-  - адаптивный noise gate по распределению громкости записи (дыхание и шум
-    комнаты отсекаются, тихое пение остаётся);
-  - сегментация с гистерезисом: смена ноты принимается только после двух
-    устойчивых кадров — вибрато и подглясы больше не дробят ноту на части;
-  - медианный фильтр внутри «прогонов» между паузами убирает одиночные
-    октавные выбросы; октавные «сэндвичи» (X · X±12 · X) схлопываются;
-  - минимальная длительность ноты 100 мс, диапазон MIDI 36–96.
+### Changed
+- **Reworked the note recognition pipeline** — less "mush" and fewer
+  spurious notes, whistling is recognized correctly:
+  - the microphone hands over the raw signal (browser noise suppression and
+    AGC are off — they crushed whistling and "pumped up" the volume in the
+    middle of a note);
+  - YIN no longer discards weak frames but honestly reports the confidence,
+    which the pipeline filters (continuity across note transitions);
+  - an adaptive noise gate based on the recording's loudness distribution
+    (breath and room noise are cut off, quiet singing stays);
+  - segmentation with hysteresis: a note change is accepted only after two
+    stable frames — vibrato and pitch slides no longer split a note into
+    pieces;
+  - a median filter inside the "runs" between pauses removes single octave
+    outliers; octave "sandwiches" (X · X±12 · X) collapse;
+  - minimum note duration 100 ms, MIDI range 36–96.
 
 ## [1.0.0] — 2026-10-26
 
-Первый релиз. Ментальный диктофон мелодий: напойте или просвистите — получите
-ноты, piano roll и MIDI. Работает полностью офлайн.
+First release. A mental dictaphone for melodies: hum or whistle — get notes,
+a piano roll and MIDI. Runs fully offline.
 
-### Добавлено
-- Запись с микрофона: Web Audio API, фильтры речевого диапазона (65 Гц–4.5 кГц),
-  кадры pitch-детекции каждые 40 мс, до 60 секунд на запись.
-- Распознавание высоты тона алгоритмом YIN (de Cheveigné & Kawahara) с
-  параболической интерполяцией — чистый TypeScript, без внешних зависимостей.
-- Пост-обработка: адаптивный noise gate, медианный фильтр, сегментация нот,
-  склейка разрывов, авто-оценка темпа (BPM) по медианному межнотному интервалу.
-- Квантование на сетку 1/4 · 1/8 · 1/16 такта (по умолчанию 1/8) с
-  монофоническим клэмпом; темп правится слайдером 40–220 BPM на лету.
-- Piano roll: canvas-визуализация с сеткой тактов, октавными метками и
-  playhead без ре-рендеров React (rAF + ref).
-- Синтезатор: Sine/Square, воспроизведение и офлайн-рендер.
-- Экспорт: MIDI (Standard MIDI File, Type-0, PPQ 480) и WAV (PCM16, 44.1 кГц,
-  рендер на устройстве через OfflineAudioContext); системный «Поделиться»
-  (Web Share API, в Android — @capacitor/share) с фолбэком на скачивание.
-- История набросков: localStorage на устройстве (zustand persist), до 100
-  записей — загрузка, быстрый MIDI, удаление; демо-мелодия («Ода к радости»)
-  для пробы без микрофона.
-- Android-сборка (Capacitor, `ru.rvmxl.humnote`): WebView без сервера, запись
-  микрофона через RECORD_AUDIO, релизная подпись стабильным upload-ключом.
-- CI (lint, типы, статическая сборка, debug-сборка APK) и релизный конвейер
-  (подписанный APK + web-архив, SHA-256 пины ключа и сертификата, CHANGELOG
-  как источник заметок релиза).
+### Added
+- Microphone recording: Web Audio API, speech-range filters (65 Hz–4.5 kHz),
+  pitch-detection frames every 40 ms, up to 60 seconds per recording.
+- Pitch recognition with the YIN algorithm (de Cheveigné & Kawahara) and
+  parabolic interpolation — pure TypeScript, no external dependencies.
+- Post-processing: adaptive noise gate, median filter, note segmentation,
+  gap splicing, automatic tempo (BPM) estimation from the median inter-note
+  interval.
+- Quantization to a 1/4 · 1/8 · 1/16 bar grid (default 1/8) with a
+  monophonic clamp; tempo is adjusted on the fly with a 40–220 BPM slider.
+- Piano roll: canvas visualization with a bar grid, octave labels and a
+  playhead without React re-renders (rAF + ref).
+- Synthesizer: Sine/Square, playback and offline rendering.
+- Export: MIDI (Standard MIDI File, Type-0, PPQ 480) and WAV (PCM16,
+  44.1 kHz, rendered on the device via OfflineAudioContext); the system
+  Share (Web Share API, on Android — @capacitor/share) with a download
+  fallback.
+- Sketch history: on-device localStorage (zustand persist), up to 100
+  entries — load, quick MIDI export, delete; a demo melody ("Ode to Joy")
+  to try it out without a microphone.
+- Android build (Capacitor, `ru.rvmxl.humnote`): a serverless WebView,
+  microphone recording via RECORD_AUDIO, release signing with a stable
+  upload key.
+- CI (lint, types, static build, debug APK build) and a release pipeline
+  (signed APK + web archive, SHA-256 pins of the key and certificate,
+  CHANGELOG as the source of release notes).

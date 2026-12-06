@@ -1,41 +1,44 @@
-# Политика безопасности HumNote
+# HumNote Security Policy
 
-## Архитектура: сервера нет
+Русский: [SECURITY.ru.md](SECURITY.ru.md)
 
-HumNote — статическое приложение без серверной части. Распознавание нот,
-синтез, экспорт MIDI/WAV и история набросков выполняются **целиком на
-устройстве**:
+## Architecture: no server
 
-- запись микрофона — Web Audio API внутри страницы/WebView;
-- история — localStorage устройства, данные никогда не отправляются по сети;
-- приложение не содержит аналитики, телеметрии, рекламы и учётных записей;
-- сетевые запросы приложением не выполняются (единственное разрешение
-  Android `INTERNET` — системное требование WebView).
+HumNote is a static app with no backend. Note recognition, synthesis, MIDI/WAV
+export and sketch history run **entirely on the device**:
 
-## Ключи подписи
+- microphone recording — the Web Audio API inside the page/WebView;
+- history — the device's localStorage, data is never sent over the network;
+- the app contains no analytics, telemetry, ads or accounts;
+- the app makes no network requests (the single Android `INTERNET` permission
+  is a WebView system requirement).
 
-- Релизные APK подписываются стабильным upload-ключом (RSA-4096, срок 30 лет).
-- Ключ хранится **только** в GitHub Secrets репозитория; в git он не попадает
-  (`.gitignore`). В workflow SHA-256 ключа и сертификата сверяются с пинами —
-  подмена секрета ломает сборку, а не тихо подписывает APK чужим ключом.
-- SHA-256 сертификата подписи опубликован в README (раздел «Android») —
-  сверяйте его после обновлений.
+## Signing keys
 
-## Обновления поверх установленных
+- Release APKs are signed with a stable upload key (RSA-4096, valid for
+  30 years).
+- The key is stored **only** in the repository's GitHub Secrets; it never
+  gets into git (`.gitignore`). In the workflow the key and certificate
+  SHA-256 are verified against pins — a swapped secret breaks the build
+  instead of quietly signing the APK with someone else's key.
+- The signing certificate SHA-256 is published in the README (the "Android"
+  section) — verify it after updates.
 
-Обновления ставятся поверх старых установок, потому что все релизы
-подписываются одним и тем же ключом. Если установка предупреждает о
-несовпадении подписи — APK получен не из официального релиза.
+## Updates on top of installed versions
 
-## Как сообщить об уязвимости
+Updates install on top of older installations because all releases are signed
+with the same key. If installation warns about a signature mismatch — the APK
+did not come from an official release.
 
-Используйте [Security Advisories](https://github.com/RVMXL/HumNote/security/advisories/new)
-или заведите issue с меткой `security` (для чувствительных деталей —
-приватный advisory). Пожалуйста, не публикуйте эксплуатируемые примеры
-публично до выпуска исправления.
+## How to report a vulnerability
 
-## Сторонние компоненты
+Use [Security Advisories](https://github.com/RVMXL/HumNote/security/advisories/new)
+or open an issue with the `security` label (for sensitive details — a private
+advisory). Please do not publish exploitable examples publicly until a fix is
+released.
 
-Зависимости зафиксированы `bun.lock`; их авторы и лицензии —
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Обновления безопасности
-зависимостей приходят через Dependabot.
+## Third-party components
+
+Dependencies are pinned by `bun.lock`; their authors and licenses are in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Security updates for
+dependencies come through Dependabot.

@@ -1,112 +1,130 @@
 # HumNote
 
+[Русский](README.ru.md) | English
+
 [![CI](https://github.com/RVMXL/HumNote/actions/workflows/ci.yml/badge.svg)](https://github.com/RVMXL/HumNote/actions/workflows/ci.yml) [![Release](https://github.com/RVMXL/HumNote/actions/workflows/release.yml/badge.svg)](https://github.com/RVMXL/HumNote/actions/workflows/release.yml)
 
-**HumNote** — ментальный диктофон мелодий: напойте или просвистите мелодию —
-приложение распознает ноты, выровняет их по сетке темпа и отдаст **MIDI** или
-**WAV**. Работает **полностью офлайн**: запись, распознавание (YIN), синтез,
-экспорт и история — всё выполняется на устройстве. Без сервера, без аккаунтов,
-без аналитики — данные не покидают устройство.
+**HumNote** — a mental dictaphone for melodies: hum or whistle a melody —
+the app recognizes the notes, aligns them to a tempo grid and hands you
+**MIDI** or **WAV**. Runs **fully offline**: recording, recognition (YIN),
+synthesis, export and history — everything happens on the device. No server,
+no accounts, no analytics — data never leaves the device.
 
-## Как это работает
+## How it works
 
-| Этап | Что происходит |
+| Stage | What happens |
 |---|---|
-| Запись | Большая кнопка (Shazam-style): микрофон через Web Audio API, каскад ФВЧ 70 Гц (24 дБ/окт) + ФНЧ 4.5 кГц, кадры pitch-детекции каждые 40 мс, до 60 секунд. Живо: текущая нота и уровень сигнала |
-| Распознавание | Алгоритм **YIN** (de Cheveigné & Kawahara, окно 2048, параболическая интерполяция) с анти-субгармонической коррекцией — мужской голос не падает на октаву вниз; затем адаптивный noise gate по распределению громкости, медианный фильтр, сегментация с гистерезисом и отсечкой глиссандо, склейка разрывов, двусторонняя октавная коррекция (вниз и вверх) и темп подгонкой сетки; качество сверено с эталоном Praat на реальных записях: 92–100% точности по высоте |
-| Темп | BPM оценивается автоматически по медианному межнотному интервалу (фолд в диапазон 65–190) и правится слайдером 40–220 на лету |
-| Квантование | Сетка 1/4 · 1/8 · 1/16 такта (по умолчанию 1/8), монофонический клэмп — ноты выравниваются по такту при смене BPM или сетки |
-| Результат | Piano roll (canvas с сеткой тактов и октавными метками), плеер: Sine — аддитивный тембр с обертонами (низкие ноты слышны и без искажений на динамике телефона), Square; бегунок позиции; экспорт MIDI/WAV и системный «Поделиться» |
+| Recording | Big button (Shazam-style): microphone via the Web Audio API, a cascade of HPF 70 Hz (24 dB/oct) + LPF 4.5 kHz, pitch-detection frames every 40 ms, up to 60 seconds. Live: the current note and signal level |
+| Recognition | The **YIN** algorithm (de Cheveigné & Kawahara, window 2048, parabolic interpolation) with anti-subharmonic correction — male voices don't drop an octave down; then an adaptive noise gate based on the loudness distribution, a median filter, segmentation with hysteresis and glissando cutoff, gap splicing, two-sided octave correction (down and up) and tempo fitted by grid fitting; quality verified against the Praat reference on real recordings: 92–100% pitch accuracy |
+| Tempo | BPM is estimated automatically from the median inter-note interval (folded into 65–190) and adjusted on the fly with a 40–220 slider |
+| Quantization | A grid of 1/4 · 1/8 · 1/16 of a bar (default 1/8), monophonic clamp — notes realign to the bar when BPM or the grid changes |
+| Result | Piano roll (a canvas with a bar grid and octave labels), player: Sine — an additive timbre with overtones (low notes are audible without distortion on the phone speaker), Square; a position slider; MIDI/WAV export and the system Share |
 
-## Ключевые возможности
+## Key features
 
-- **Полная автономность** — ни одного сетевого запроса: распознавание, синтез
-  (включая офлайн-рендер WAV через OfflineAudioContext) и экспорт выполняются
-  на устройстве. История набросков — localStorage (до 100 записей).
-- **Экспорт MIDI** — Standard MIDI File Type-0 (PPQ 480, метасобытие темпа):
-  открывается в любой DAW или piano roll редакторе; быстрый экспорт MIDI прямо
-  из истории.
-- **Экспорт WAV** — PCM16, 44.1 кГц, рендер синтезированной версии на устройстве.
-- **«Поделиться»** — системный шит (Web Share API / @capacitor/share) с
-  фолбэком на скачивание файла.
-- **История набросков** — загрузка, быстрый MIDI, удаление; названия
-  редактируются перед сохранением.
-- **Демо-мелодия** — «Ода к радости» в один тап: попробовать piano roll,
-  плеер и экспорт можно без микрофона.
-- **Безопасный микрофон** — запись только после явного разрешения, сырой сигнал
-  без браузерных NS/AGC (они портят свист); фильтры убирают гул и верха за
-  пределами голоса; автостоп по лимиту 60 секунд.
-- **8 языков интерфейса** — English, Русский, Español, Português, Français,
-  Deutsch, 中文, 日本語: язык определяется автоматически и переключается в шапке.
-- **Тёмная и светлая темы** — выбор в один тап, запоминается между запусками;
-  по умолчанию тема подстраивается под системную.
-- **Жест «назад» = шаг назад** — системная кнопка/жест Android и свайп iOS не
-  сворачивают приложение, а отменяют запись или возвращают из результата
-  к экрану записи.
+- **Fully self-contained** — not a single network request: recognition,
+  synthesis (including offline WAV rendering via OfflineAudioContext) and
+  export all run on the device. Sketch history — localStorage (up to 100
+  entries).
+- **MIDI export** — Standard MIDI File Type-0 (PPQ 480, tempo meta event):
+  opens in any DAW or piano roll editor; quick MIDI export right from the
+  history.
+- **WAV export** — PCM16, 44.1 kHz, the synthesized version is rendered on
+  the device.
+- **Share** — the system share sheet (Web Share API / @capacitor/share) with
+  a fallback to downloading the file.
+- **Sketch history** — load, quick MIDI export, delete; names can be edited
+  before saving.
+- **Demo melody** — "Ode to Joy" in one tap: the piano roll, the player and
+  export can be tried without a microphone.
+- **Safe microphone** — recording only after explicit permission, raw signal
+  without browser NS/AGC (they ruin whistling); filters remove hum and the
+  highs beyond the voice range; auto-stop at the 60-second limit.
+- **8 UI languages** — English, Русский, Español, Português, Français,
+  Deutsch, 中文, 日本語: the language is detected automatically and can be
+  switched in the header.
+- **Dark and light themes** — a one-tap choice, remembered between launches;
+  by default the theme follows the system setting.
+- **Back gesture = step back** — the Android system button/gesture and the
+  iOS swipe don't minimize the app; instead they cancel the recording or
+  return from the result to the recording screen.
 
-## Скачать
+## Download
 
-Готовые сборки — в разделе **[Releases](https://github.com/RVMXL/HumNote/releases)**.
-Единый выпуск собирается и публикуется CI по пушу тега `v*`. История изменений
-по версиям — в [`CHANGELOG.md`](CHANGELOG.md) и примечаниях к релизам.
+Ready-made builds — in the **[Releases](https://github.com/RVMXL/HumNote/releases)**
+section. A single release is built and published by CI on a `v*` tag push.
+Version history — in [`CHANGELOG.md`](CHANGELOG.md) and the per-version
+release notes in [`docs/`](docs/).
 
-| Артефакт | Платформа | Что это |
+| Artifact | Platform | What it is |
 |---|---|---|
-| `HumNote-<ver>-android.apk` | Android 8.0+ (ARM64/ARM32/x86_64) | Приложение, работает полностью офлайн |
-| `HumNote-<ver>-web.zip` / `.tar.gz` | любая ОС | Статический сайт: распакуйте и разверните на любом хостинге |
+| `HumNote-<ver>-android.apk` | Android 8.0+ (ARM64/ARM32/x86_64) | The app, runs fully offline |
+| `HumNote-<ver>-web.zip` / `.tar.gz` | any OS | A static site: unpack and deploy on any hosting |
 
-Запись в web-версии работает в Chrome/Safari по HTTPS (или на `localhost`).
+Recording in the web version works in Chrome/Safari over HTTPS (or on
+`localhost`).
 
-## Сборка из исходников
+## Building from source
 
-Требуется [Bun](https://bun.sh) 1.2+ (или Node.js 20+ с npm).
+Requires [Bun](https://bun.sh) 1.2+ (or Node.js 20+ with npm).
 
 ```bash
 bun install
 bun run lint        # eslint
-bunx tsc --noEmit   # строгая типизация
-bun run build       # next build → статический сайт в out/
-bun run dev         # режим разработки на http://localhost:3000
+bunx tsc --noEmit   # strict typing
+bun run build       # next build → static site in out/
+bun run dev         # dev mode at http://localhost:3000
 ```
 
-Весь аудио-движок изолирован в `src/lib/audio/` (чистый TypeScript, без
-React): `yin.ts` — pitch-детекция, `analysis.ts` — пост-обработка и
-квантование, `midi.ts` — SMF-писатель, `synth.ts` — синтез и WAV-рендер,
-`recorder.ts` — захват микрофона.
+The entire audio engine is isolated in `src/lib/audio/` (pure TypeScript,
+no React): `yin.ts` — pitch detection, `analysis.ts` — post-processing and
+quantization, `midi.ts` — the SMF writer, `synth.ts` — synthesis and WAV
+rendering, `recorder.ts` — microphone capture.
 
-Android: `bun run build && bunx cap sync android` → `android/` собирается в
-Android Studio или `./gradlew assembleRelease` (подпись — через
-`keystore.properties`, см. `.github/workflows/release.yml`).
+Android: `bun run build && bunx cap sync android` → `android/` is built in
+Android Studio or with `./gradlew assembleRelease` (signing via
+`keystore.properties`, see `.github/workflows/release.yml`).
 
 ## Android
 
-- Подпись релизных APK — стабильным upload-ключом (RSA-4096, срок 30 лет).
-  **SHA-256 сертификата:**
+- Release APKs are signed with a stable upload key (RSA-4096, valid for
+  30 years). **Certificate SHA-256:**
   `07:2D:73:DD:CE:FC:E9:66:8B:B3:81:4C:31:61:0F:43:AA:9B:28:49:5B:46:9B:3C:8C:71:77:19:76:D3:9F:1D`.
-  Обновления ставятся поверх установленных версий; если установка
-  предупреждает о подписи — значит, APK получен не из официального релиза.
-- Ключ хранится только в GitHub Secrets репозитория; в git он не попадает
-  (`.gitignore`). В CI SHA-256 ключа и отпечаток сертификата сверяются с
-  пинами — подмена секрета ломает сборку, а не тихо подписывает APK чужим
-  ключом. Потеря ключа = невозможность обновить приложение поверх
-  установленного, поэтому резервная копия ключа — на ответственности владельца.
-- Разрешения: `RECORD_AUDIO` (запись напева — основная функция) и
-  `INTERNET` (требование WebView; приложение само не ходит в сеть).
-- Приложение работает офлайн: WebView раздаёт упакованные ассеты локально.
+  Updates install on top of installed versions; if installation warns about
+  the signature — the APK did not come from an official release.
+- The key is stored only in the repository's GitHub Secrets; it never gets
+  into git (`.gitignore`). In CI the key SHA-256 and the certificate
+  fingerprint are verified against pins — a swapped secret breaks the build
+  instead of quietly signing the APK with someone else's key. Losing the key
+  = being unable to update the app over an installed one, so backing up the
+  key is the owner's responsibility.
+- Permissions: `RECORD_AUDIO` (recording the melody — the core function) and
+  `INTERNET` (a WebView requirement; the app itself never goes online).
+- The app works offline: the WebView serves the bundled assets locally.
 
-## Безопасность
+## Security
 
-См. [SECURITY.md](SECURITY.md). Коротко: приложение без серверной части и
-аутентификации, данные не покидают устройство, ключи подписи — только в
-Secrets CI, зависимости зафиксированы `bun.lock`.
+See [SECURITY.md](SECURITY.md). In short: an app with no backend and no
+authentication, data never leaves the device, signing keys live only in CI
+Secrets, dependencies are pinned by `bun.lock`.
 
-## Сторонние компоненты
+## Third-party components
 
-Авторы и лицензии используемых библиотек — в [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Authors and licenses of the libraries used — in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-## Лицензия
+## License
 
-Код репозитория — [Apache License 2.0](LICENSE) (© 2026 RVMXL): можно
-свободно использовать, изменять и распространять с сохранением уведомления
-о лицензии. Готовые сборки из Releases — по тому же принципу: ставьте,
-пользуйтесь, делитесь.
+The repository code — [Apache License 2.0](LICENSE) (© 2026 RVMXL): free to
+use, modify and redistribute while keeping the license notice. Ready-made
+builds from Releases — same principle: install, use, share.
+
+## Support
+
+If the project turned out to be useful, you can support the author:
+
+* **USDT (TRC-20):** `TCq2uVAyJXj8nhA9vZuE1PPMCVq7zVKUo6`
+* **TON / USDT (TON):** `UQCgJWZwDLIZ9DTHslrPIFtrx1grTxR1I9Hm1hlnnlVtkTnG`
+* **Monero (XMR):** `47bFVBzXMreKg4TFyFWrS6DPGG762dDnb23a2brw7pXxAHztfBBh1EKjTbCNDmUe4i6TsiLjBVB46b9NYZhJ4hL8QhP5oRy`
+* **Bitcoin (BTC):** `bc1qax6cc08q5p0l944de4kapnangzw69nuzd9f53e`
+* **Ethereum (ETH):** `0x72f0d50a7b88cc10D48015135215A2b1BD81AD0E`
